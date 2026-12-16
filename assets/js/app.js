@@ -1,0 +1,285 @@
+(function () {
+  const LANG_CODES = window.QUIZ_LANG_CODES;
+  const LOCALES = window.QUIZ_LOCALES;
+  const POS = window.QUIZ_POS;
+
+  const OPTIONAL_SUFFIX = {
+    es: ['hueso', 'huesos', 'articulacion', 'articulaciones'],
+    en: ['bone', 'bones', 'joint', 'joints'],
+    ru: ['кость', 'кости', 'сустав', 'суставы'],
+  };
+
+  function parseLang() {
+    const q = new URLSearchParams(window.location.search).get('lang');
+    if (q && LANG_CODES.includes(q)) return q;
+    const stored = localStorage.getItem('skeleton-quiz-lang');
+    if (stored && LANG_CODES.includes(stored)) return stored;
+    return 'es';
+  }
+
+  function setLang(code, replaceUrl) {
+    if (!LANG_CODES.includes(code)) return;
+    currentLang = code;
+    localStorage.setItem('skeleton-quiz-lang', code);
+    ITEMS = LOCALES[code].items;
+    ui = LOCALES[code].ui;
+    order = ITEMS.map((_, i) => i);
+    applyDocumentMeta();
+    updateLangSwitcher();
+    if (replaceUrl) {
+      const url = new URL(window.location.href);
+      if (code === 'es') url.searchParams.delete('lang');
+      else url.searchParams.set('lang', code);
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }
+    render();
+    document.getElementById('score').textContent = '';
+  }
+
+  let currentLang = parseLang();
+  let ITEMS = LOCALES[currentLang].items;
+  let ui = LOCALES[currentLang].ui;
+  let order = ITEMS.map((_, i) => i);
+
+  function norm(raw) {
+    let s = raw.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (currentLang === 'ru') s = s.replace(/\u0451/g, '\u0435');
+    if (currentLang === 'ru') {
+      s = s.replace(/[^a-z\u0430-\u044f\s]/g, ' ');
+    } else {
+      s = s.replace(/[^a-z\s]/g, ' ');
+    }
+    s = s.replace(/\s+/g, ' ').trim();
+  for (const w of OPTIONAL_SUFFIX[currentLang] || []) {
+      const re =
+        currentLang === 'ru'
+          ? new RegExp('(?:^|\\s)' + w + '(?:\\s|$)', 'g')
+          : new RegExp('\\b' + w + '\\b', 'g');
+      s = s.replace(re, ' ').replace(/\s+/g, ' ').trim();
+    }
+    return s;
+  }
+
+  function normAlt(alt) {
+    return norm(alt);
+  }
+
+  /** @type {Map<string, Set<string>>} */
+  const normalizedCache = new Map();
+
+  function altSetForGroup(itemIndex, groupIndex) {
+    const key = currentLang + ':' + itemIndex + ':' + groupIndex;
+    if (normalizedCache.has(key)) return normalizedCache.get(key);
+    const alts = ITEMS[itemIndex].a[groupIndex].map(normAlt);
+    const set = new Set(alts);
+    normalizedCache.set(key, set);
+    return set;
+  }
+
+  function allSubsNormalized(itemIndex) {
+    const flat = [];
+    const it = ITEMS[itemIndex];
+    for (let j = 1; j < it.a.length; j++) {
+      for (const a of it.a[j]) flat.push(normAlt(a));
+    }
+    return flat;
+  }
+
+  function applyDocumentMeta() {
+    const meta = LOCALES[currentLang].meta;
+    document.documentElement.lang = LOCALES[currentLang].htmlLang;
+    document.title = meta.title;
+    setMeta('description', meta.description);
+    setMeta('og:title', meta.ogTitle, 'property');
+    setMeta('og:description', meta.ogDescription, 'property');
+    document.getElementById('page-title').textContent = ui.h1;
+    document.getElementById('page-sub').textContent = ui.sub;
+    document.getElementById('btn-check').textContent = ui.check;
+    document.getElementById('btn-sol').textContent = ui.showSol;
+    document.getElementById('btn-shuffle').textContent = ui.shuffle;
+    document.getElementById('btn-reset').textContent = ui.reset;
+    document.getElementById('live-label').textContent = ui.live;
+    const alts = {
+      es: 'Esqueleto humano con números',
+      en: 'Numbered human skeleton',
+      ru: 'Пронумерованная схема скелета человека',
+    };
+    document.getElementById('skeleton-img').alt = alts[currentLang];
+  }
+
+  function setMeta(name, content, attr) {
+    const key = attr || 'name';
+    let el = document.querySelector(`meta[${key}="${name}"]`);
+    if (!el) {
+      el = document.createElement('meta');
+      el.setAttribute(key, name);
+      document.head.appendChild(el);
+    }
+    el.setAttribute('content', content);
+  }
+
+  function updateLangSwitcher() {
+    document.querySelectorAll('.lang-btn').forEach((btn) => {
+      const on = btn.dataset.lang === currentLang;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function isOrdered() {
+    return order.every((v, k) => v === k);
+  }
+
+  function render() {
+    normalizedCache.clear();
+    const L = document.getElementById('list');
+    L.innerHTML = '';
+    let lastKind = null;
+    order.forEach((i) => {
+      const it = ITEMS[i];
+      if (it.kind !== lastKind && isOrdered()) {
+        const h = document.createElement('h2');
+        h.textContent = it.kind === 'bone' ? ui.bones : ui.joints;
+        L.appendChild(h);
+        lastKind = it.kind;
+      }
+      const r = document.createElement('div');
+      r.className = 'row';
+      r.innerHTML = `<div class="num">${it.n}</div><div class="fields"></div>`;
+      const F = r.querySelector('.fields');
+      it.a.forEach((alts, j) => {
+        if (j === 1) {
+          const p = document.createElement('span');
+          p.className = 'paren';
+          p.textContent = '(';
+          F.appendChild(p);
+        }
+        const inp = document.createElement('input');
+        if (j > 0) inp.className = 'sub';
+        inp.dataset.i = String(i);
+        inp.dataset.j = String(j);
+        inp.autocomplete = 'off';
+        inp.spellcheck = false;
+        inp.placeholder =
+          j === 0 ? (it.kind === 'bone' ? ui.bonePh : ui.jointPh) : '…';
+        inp.addEventListener('input', () => {
+          if (document.getElementById('live').checked) mark(inp);
+          else inp.classList.remove('ok', 'ko');
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            const all = [...document.querySelectorAll('#list input')];
+            const k = all.indexOf(inp);
+            (all[k + 1] || all[0]).focus();
+          }
+        });
+        F.appendChild(inp);
+      });
+      if (it.a.length > 1) {
+        const p = document.createElement('span');
+        p.className = 'paren';
+        p.textContent = ')';
+        F.appendChild(p);
+      }
+      const s = document.createElement('div');
+      s.className = 'sol';
+      s.textContent = ui.solution + ' ' + it.d;
+      F.appendChild(s);
+      L.appendChild(r);
+    });
+  }
+
+  function mark(inp) {
+    const i = Number(inp.dataset.i);
+    const j = Number(inp.dataset.j);
+    const v = norm(inp.value);
+    let ok;
+    if (j > 0) {
+      const subs = allSubsNormalized(i);
+      ok = Boolean(v && subs.includes(v));
+    } else {
+      ok = altSetForGroup(i, j).has(v);
+    }
+    inp.classList.toggle('ok', ok);
+    inp.classList.toggle('ko', !ok);
+    return ok;
+  }
+
+  function check() {
+    let ok = 0;
+    let tot = 0;
+    document.querySelectorAll('#list .row').forEach((r) => {
+      const ins = [...r.querySelectorAll('input')];
+      const seen = new Set();
+      ins.forEach((inp) => {
+        tot++;
+        let g = mark(inp);
+        const v = norm(inp.value);
+        if (Number(inp.dataset.j) > 0 && g) {
+          if (seen.has(v)) {
+            g = false;
+            inp.classList.replace('ok', 'ko');
+          }
+          seen.add(v);
+        }
+        if (g) ok++;
+      });
+    });
+    const score = document.getElementById('score');
+    score.textContent = `${ok} / ${tot}` + (ok === tot ? ui.scorePerfect : '');
+  }
+
+  function showSol() {
+    check();
+    document.querySelectorAll('#list .row').forEach((r) => {
+      r.querySelector('.sol').classList.toggle('show', !!r.querySelector('input.ko'));
+    });
+  }
+
+  function shuffle() {
+    order = order
+      .map((v) => [Math.random(), v])
+      .sort((a, b) => a[0] - b[0])
+      .map((x) => x[1]);
+    render();
+    document.getElementById('score').textContent = '';
+  }
+
+  function reset() {
+    order = ITEMS.map((_, i) => i);
+    render();
+    document.getElementById('score').textContent = '';
+  }
+
+  function focusNum(inp) {
+    const it = ITEMS[Number(inp.dataset.i)];
+    const p = POS[it.n];
+    const hl = document.getElementById('hl');
+    hl.style.left = p[0] + '%';
+    hl.style.top = p[1] + '%';
+    hl.style.display = 'block';
+    document.querySelectorAll('#list .row').forEach((r) => r.classList.remove('active'));
+    inp.closest('.row').classList.add('active');
+  }
+
+  window.check = check;
+  window.showSol = showSol;
+  window.shuffle = shuffle;
+  window.reset = reset;
+
+  document.getElementById('btn-check').addEventListener('click', check);
+  document.getElementById('btn-sol').addEventListener('click', showSol);
+  document.getElementById('btn-shuffle').addEventListener('click', shuffle);
+  document.getElementById('btn-reset').addEventListener('click', reset);
+
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setLang(btn.dataset.lang, true));
+  });
+
+  document.addEventListener('focusin', (e) => {
+    if (e.target.matches('#list input')) focusNum(e.target);
+  });
+
+  setLang(currentLang, false);
+  updateLangSwitcher();
+})();

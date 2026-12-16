@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>El esqueleto · Test de huesos y articulaciones</title>
+    <meta
+      name="description"
+      content="Quiz interactivo para aprender los huesos y articulaciones del esqueleto humano. Español, inglés y ruso."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://miguelenru.github.io/skeleton-bone-quiz/" />
+    <meta property="og:title" content="Test del esqueleto humano" />
+    <meta
+      property="og:description"
+      content="Aprende los huesos y articulaciones del esqueleto con un mapa numerado interactivo."
+    />
+    <meta
+      property="og:image"
+      content="https://miguelenru.github.io/skeleton-bone-quiz/assets/skeleton.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Test del esqueleto humano" />
+    <meta
+      name="twitter:description"
+      content="Aprende los huesos y articulaciones del esqueleto con un mapa numerado interactivo."
+    />
+    <meta
+      name="twitter:image"
+      content="https://miguelenru.github.io/skeleton-bone-quiz/assets/skeleton.png"
+    />
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1 id="page-title">EL ESQUELETO · Test de huesos y articulaciones</h1>
+        <div class="sub" id="page-sub">
+          Escribe el nombre de cada número. No importan mayúsculas ni acentos. Lo que va entre
+          paréntesis tiene su propio hueco.
+        </div>
+      </div>
+      <nav class="lang-switch" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang="es" aria-pressed="true">ES</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+        <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+      </nav>
+    </header>
+    <div class="wrap">
+      <div class="img">
+        <div class="stage">
+          <img
+            src="assets/skeleton.png"
+            width="937"
+            height="2126"
+            alt="Esqueleto humano con números"
+            id="skeleton-img"
+          />
+          <div class="hl" id="hl" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div>
+        <div class="bar">
+          <button type="button" class="action" id="btn-check">Comprobar</button>
+          <button type="button" class="action alt" id="btn-sol">Ver soluciones de los fallos</button>
+          <button type="button" class="action alt" id="btn-shuffle">Desordenar</button>
+          <button type="button" class="action red" id="btn-reset">Reiniciar</button>
+          <label class="opt">
+            <input type="checkbox" id="live" style="width: auto" />
+            <span id="live-label">Corregir al escribir</span>
+          </label>
+          <span class="score" id="score"></span>
+        </div>
+        <div id="list"></div>
+      </div>
+    </div>
+    <script src="assets/js/quiz-data.js"></script>
+    <script src="assets/js/app.js"></script>
+  </body>
+</html>
