@@ -33,7 +33,8 @@
       },
     },
     17: { main: '🏛️' },
-    18: { main: '🏃💧' },
+    /** hombre→hombro; compound = escápula 🏃 + húmero 💧 (like sacroilíaca ⛪🐴) */
+    18: { main: '🧑', compound: '🏃💧' },
     19: { main: '🦾' },
     20: { main: '🪆' },
     21: { main: '💃' },

@@ -185,7 +185,7 @@ h2 {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  width: 46px;
+  width: 48px;
 }
 .mnemonic-main,
 .mnemonic-sub {
@@ -202,6 +202,10 @@ body.hints-on .mnemonic-sub {
   font-size: 18px;
   line-height: 1;
   min-height: 1.1em;
+}
+.row-icon-compound {
+  font-size: 14px;
+  letter-spacing: -0.5px;
 }
 .sub-hint {
   font-size: 15px;

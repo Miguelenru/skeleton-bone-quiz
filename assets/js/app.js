@@ -187,7 +187,6 @@
       sym.className = 'row-icon mnemonic-main';
       sym.textContent = mnem.main || '';
       sym.setAttribute('aria-hidden', 'true');
-      sym.title = hintsOn() ? ui.hintsToggle : '';
       const num = document.createElement('div');
       num.className = 'num';
       num.textContent = String(it.n);
@@ -201,6 +200,13 @@
         narrator.speakSingle(it.n);
       });
       lead.append(sym, num, speak);
+      if (mnem.compound) {
+        const comp = document.createElement('span');
+        comp.className = 'row-icon row-icon-compound mnemonic-main';
+        comp.textContent = mnem.compound;
+        comp.setAttribute('aria-hidden', 'true');
+        lead.insertBefore(comp, num);
+      }
       const F = document.createElement('div');
       F.className = 'fields';
       r.append(lead, F);

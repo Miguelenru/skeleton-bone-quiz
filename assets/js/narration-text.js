@@ -20,7 +20,7 @@
       15: 'La tibia, número quince: clima tibio, tibia, el espinilla gruesa que soporta el peso entre rodilla y tobillo.',
       16: 'El pie, número dieciséis. Astrágalo: astro, astrología, la bola de cristal, el hueso más alto del retropié. Calcáneo: cal en el talón, calcáneo. Cuboides: cubo o dado. Escafoides: escafandra de buzo, escafoides. Tres cuñas: cuña de dulce o tarta. Cinco metatarsianos: Meta más tarso del pie. Catorce falanges: falange del ejército, tres por dedo salvo el gordo con dos.',
       17: 'La columna vertebral, número diecisiete: columna de un templo, columna. Siete cervicales, doce dorsales, cinco lumbares, sacro cinco fusionadas y coxis tres a cinco.',
-      18: 'El hombro, número dieciocho: escápula más húmero, escapar y humedad juntos: articulación escapulohumeral.',
+      18: 'El hombro, número dieciocho: hombre recuerda hombro. Escapulohumeral junta escápula y húmero, iconos escapar y humedad juntos, como sacroilíaca une sacro e ilíaco.',
       19: 'El codo, número diecinueve: une húmero con radio y cúbito, un hueso arriba y dos abajo.',
       20: 'La muñeca, número veinte: muñeca de juguete matrioska ayuda a recordar muñeca o carpo entre antebrazo y mano.',
       21: 'La cadera, número veintiuno: baila con la cadera, coxofemoral une fémur e ilíaco.',
