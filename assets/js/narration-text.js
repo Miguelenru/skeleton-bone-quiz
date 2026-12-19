@@ -14,7 +14,7 @@
       9: 'Las costillas, número nueve: costillitas de cerdo, costillar, para recordar costillas. Doce pares: siete verdaderas al esternón, tres falsas al cartílago del séptimo, dos flotantes solo a las vértebras.',
       10: 'El ilíaco, número diez: la Ilíada y el caballo de Troya, ilíada suena a ilíaco. Forma el ala de la pelvis y recibe el fémur en la cadera.',
       11: 'El sacro, número once: sagrado recuerda sacro, cinco vértebras fusionadas entre lumbar y coxis.',
-      12: 'El fémur, número doce: fe más muro, el muro más fuerte: fémur, el hueso más largo y resistente del muslo.',
+      12: 'El fémur, número doce: fe, manos rezando, más mur de un gatito ronroneando: fémur. Es el hueso más largo y fuerte del muslo, de cadera a rodilla.',
       13: 'La rótula, número trece: rueda que rota, rótula, hueso sesamoideo delante de la rodilla.',
       14: 'El peroné, número catorce: pera suena a peroné, el hueso fino del borde externo de la pierna.',
       15: 'La tibia, número quince: clima tibio, tibia, el espinilla gruesa que soporta el peso entre rodilla y tobillo.',
