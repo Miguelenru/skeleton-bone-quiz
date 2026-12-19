@@ -2,6 +2,13 @@
   const LANG_CODES = window.QUIZ_LANG_CODES;
   const LOCALES = window.QUIZ_LOCALES;
   const POS = window.QUIZ_POS;
+  const MNEMONICS = window.QUIZ_MNEMONICS;
+  const HINT_CLUES = window.QUIZ_HINT_CLUES;
+  const NARRATION = window.QUIZ_NARRATION;
+  const HINTS_STORAGE_KEY = 'skeleton-quiz-hints-global';
+
+  /** @type {Record<number, 1 | 2>} per-part progressive hint level (0 = absent) */
+  let rowHintLevel = {};
 
   const OPTIONAL_SUFFIX = {
     es: ['hueso', 'huesos', 'articulacion', 'articulaciones'],
@@ -17,8 +24,21 @@
     return 'es';
   }
 
+  const narrator = window.createSpeechNarrator({
+    getLang: () => currentLang,
+    getPartNumbers: () => orderedPartNumbers(),
+    getTextForPart: (n) => (NARRATION[currentLang] && NARRATION[currentLang][n]) || '',
+    onPartChange: (n) => highlightPart(n),
+    getUi: () => ui,
+  });
+
+  function orderedPartNumbers() {
+    return order.map((i) => ITEMS[i].n);
+  }
+
   function setLang(code, replaceUrl) {
     if (!LANG_CODES.includes(code)) return;
+    narrator.stopAll();
     currentLang = code;
     localStorage.setItem('skeleton-quiz-lang', code);
     ITEMS = LOCALES[code].items;
@@ -26,6 +46,8 @@
     order = ITEMS.map((_, i) => i);
     applyDocumentMeta();
     updateLangSwitcher();
+    narrator.onLangChange();
+    narrator.refreshUiLabels(ui);
     if (replaceUrl) {
       const url = new URL(window.location.href);
       if (code === 'es') url.searchParams.delete('lang');
@@ -99,6 +121,8 @@
     document.getElementById('btn-shuffle').textContent = ui.shuffle;
     document.getElementById('btn-reset').textContent = ui.reset;
     document.getElementById('live-label').textContent = ui.live;
+    const hintsLabel = document.getElementById('hints-label');
+    if (hintsLabel) hintsLabel.textContent = ui.hintsToggle;
     const alts = {
       es: 'Esqueleto humano con números',
       en: 'Numbered human skeleton',
@@ -130,6 +154,56 @@
     return order.every((v, k) => v === k);
   }
 
+  function hintsGlobalOn() {
+    const el = document.getElementById('hints');
+    return el ? el.checked : false;
+  }
+
+  function clueText(partN) {
+    const pack = HINT_CLUES[currentLang];
+    return (pack && pack[partN]) || '';
+  }
+
+  function applyRowHintUi(row) {
+    const partN = Number(row.dataset.part);
+    const level = rowHintLevel[partN] || 0;
+    const globalIcons = hintsGlobalOn();
+    row.dataset.hintLevel = String(level);
+    row.classList.toggle('hint-l1', level >= 1 || globalIcons);
+    row.classList.toggle('hint-l2', level >= 2);
+    const clue = row.querySelector('.hint-clue');
+    if (clue) clue.textContent = level >= 2 ? clueText(partN) : '';
+    const btn = row.querySelector('.hint-btn');
+    if (btn) {
+      btn.dataset.level = String(level);
+      btn.setAttribute('aria-pressed', level > 0 ? 'true' : 'false');
+    }
+  }
+
+  function applyAllRowHints() {
+    document.querySelectorAll('#list .row').forEach(applyRowHintUi);
+  }
+
+  function cycleRowHint(partN) {
+    const cur = rowHintLevel[partN] || 0;
+    const next = (cur + 1) % 3;
+    if (next === 0) delete rowHintLevel[partN];
+    else rowHintLevel[partN] = /** @type {1|2} */ (next);
+    const row = document.querySelector(`#list .row[data-part="${partN}"]`);
+    if (row) applyRowHintUi(row);
+  }
+
+  function clearAllRowHints() {
+    rowHintLevel = {};
+    applyAllRowHints();
+  }
+
+  function subHintEmoji(partN, groupIndex) {
+    const m = MNEMONICS[partN];
+    if (!m || !m.subs) return '';
+    return m.subs[groupIndex] || '';
+  }
+
   function render() {
     normalizedCache.clear();
     const L = document.getElementById('list');
@@ -145,14 +219,64 @@
       }
       const r = document.createElement('div');
       r.className = 'row';
-      r.innerHTML = `<div class="num">${it.n}</div><div class="fields"></div>`;
-      const F = r.querySelector('.fields');
+      r.dataset.part = String(it.n);
+      const lead = document.createElement('div');
+      lead.className = 'row-lead';
+      const mnem = MNEMONICS[it.n] || { main: '' };
+      const sym = document.createElement('span');
+      sym.className = 'row-icon mnemonic-main';
+      sym.textContent = mnem.main || '';
+      sym.setAttribute('aria-hidden', 'true');
+      const num = document.createElement('div');
+      num.className = 'num';
+      num.textContent = String(it.n);
+      const hintBtn = document.createElement('button');
+      hintBtn.type = 'button';
+      hintBtn.className = 'hint-btn';
+      hintBtn.textContent = '💡';
+      hintBtn.dataset.level = '0';
+      hintBtn.setAttribute('aria-pressed', 'false');
+      hintBtn.setAttribute('aria-label', ui.hintBtn + ' ' + it.n);
+      hintBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        cycleRowHint(it.n);
+      });
+      const speak = document.createElement('button');
+      speak.type = 'button';
+      speak.className = 'speak-btn';
+      speak.textContent = '🔊';
+      speak.setAttribute('aria-label', ui.narrSpeak + ' ' + it.n);
+      speak.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        narrator.speakSingle(it.n);
+      });
+      lead.append(sym, num, hintBtn, speak);
+      if (mnem.compound) {
+        const comp = document.createElement('span');
+        comp.className = 'row-icon row-icon-compound mnemonic-main';
+        comp.textContent = mnem.compound;
+        comp.setAttribute('aria-hidden', 'true');
+        lead.insertBefore(comp, num);
+      }
+      const F = document.createElement('div');
+      F.className = 'fields';
+      r.append(lead, F);
       it.a.forEach((alts, j) => {
         if (j === 1) {
           const p = document.createElement('span');
           p.className = 'paren';
           p.textContent = '(';
           F.appendChild(p);
+        }
+        if (j > 0) {
+          const subIcon = subHintEmoji(it.n, j);
+          if (subIcon) {
+            const h = document.createElement('span');
+            h.className = 'sub-hint mnemonic-sub';
+            h.textContent = subIcon;
+            h.setAttribute('aria-hidden', 'true');
+            F.appendChild(h);
+          }
         }
         const inp = document.createElement('input');
         if (j > 0) inp.className = 'sub';
@@ -181,11 +305,16 @@
         p.textContent = ')';
         F.appendChild(p);
       }
+      const clue = document.createElement('div');
+      clue.className = 'hint-clue';
+      clue.setAttribute('aria-live', 'polite');
+      F.appendChild(clue);
       const s = document.createElement('div');
       s.className = 'sol';
       s.textContent = ui.solution + ' ' + it.d;
       F.appendChild(s);
       L.appendChild(r);
+      applyRowHintUi(r);
     });
   }
 
@@ -237,29 +366,42 @@
   }
 
   function shuffle() {
+    narrator.stopAll();
     order = order
       .map((v) => [Math.random(), v])
       .sort((a, b) => a[0] - b[0])
       .map((x) => x[1]);
     render();
+    narrator.resetPartIndex();
     document.getElementById('score').textContent = '';
   }
 
   function reset() {
+    narrator.stopAll();
+    clearAllRowHints();
     order = ITEMS.map((_, i) => i);
     render();
+    narrator.resetPartIndex();
     document.getElementById('score').textContent = '';
   }
 
-  function focusNum(inp) {
-    const it = ITEMS[Number(inp.dataset.i)];
-    const p = POS[it.n];
+  function highlightPart(n) {
+    const p = POS[n];
+    if (!p) return;
     const hl = document.getElementById('hl');
     hl.style.left = p[0] + '%';
     hl.style.top = p[1] + '%';
     hl.style.display = 'block';
-    document.querySelectorAll('#list .row').forEach((r) => r.classList.remove('active'));
-    inp.closest('.row').classList.add('active');
+    document.querySelectorAll('#list .row').forEach((row) => {
+      row.classList.toggle('active', Number(row.dataset.part) === n);
+    });
+    const row = document.querySelector(`#list .row[data-part="${n}"]`);
+    if (row) row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function focusNum(inp) {
+    const it = ITEMS[Number(inp.dataset.i)];
+    highlightPart(it.n);
   }
 
   window.check = check;
@@ -280,6 +422,18 @@
     if (e.target.matches('#list input')) focusNum(e.target);
   });
 
+  const hintsEl = document.getElementById('hints');
+  const storedHints = localStorage.getItem(HINTS_STORAGE_KEY);
+  if (hintsEl && storedHints === '1') hintsEl.checked = true;
+  if (hintsEl) {
+    hintsEl.addEventListener('change', () => {
+      localStorage.setItem(HINTS_STORAGE_KEY, hintsGlobalOn() ? '1' : '0');
+      applyAllRowHints();
+    });
+  }
+
+  narrator.bindControls();
   setLang(currentLang, false);
   updateLangSwitcher();
+  narrator.refreshUiLabels(ui);
 })();

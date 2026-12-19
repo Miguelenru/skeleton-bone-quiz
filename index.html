@@ -60,6 +60,36 @@
         </div>
       </div>
       <div>
+        <section class="narr-bar" id="narr-bar" aria-label="Narrator">
+          <div class="narr-head">
+            <h2 class="narr-title" id="narr-title">Narrador · guía de estudio</h2>
+            <p class="narr-unsupported" id="narr-unsupported" hidden></p>
+          </div>
+          <div class="narr-controls">
+            <button type="button" class="action narr-btn" id="narr-play" data-mode="play">
+              Reproducir tour
+            </button>
+            <button type="button" class="action alt narr-btn" id="narr-prev">Anterior</button>
+            <button type="button" class="action alt narr-btn" id="narr-next">Siguiente</button>
+            <button type="button" class="action red narr-btn" id="narr-stop">Parar</button>
+            <span class="narr-part-label" id="narr-part-label">Parte 1 / 25</span>
+            <label class="narr-opt" for="narr-voice">
+              <span>Voz del sistema</span>
+              <select id="narr-voice" class="narr-select"></select>
+            </label>
+            <label class="narr-opt" for="narr-rate">
+              <span>Velocidad</span>
+              <select id="narr-rate" class="narr-select">
+                <option value="0.8">0.8×</option>
+                <option value="0.9">0.9×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.1">1.1×</option>
+                <option value="1.2">1.2×</option>
+                <option value="1.3">1.3×</option>
+              </select>
+            </label>
+          </div>
+        </section>
         <div class="bar">
           <button type="button" class="action" id="btn-check">Comprobar</button>
           <button type="button" class="action alt" id="btn-sol">Ver soluciones de los fallos</button>
@@ -69,12 +99,20 @@
             <input type="checkbox" id="live" style="width: auto" />
             <span id="live-label">Corregir al escribir</span>
           </label>
+          <label class="opt">
+            <input type="checkbox" id="hints" style="width: auto" />
+            <span id="hints-label">Pistas · simbolitos</span>
+          </label>
           <span class="score" id="score"></span>
         </div>
         <div id="list"></div>
       </div>
     </div>
     <script src="assets/js/quiz-data.js"></script>
+    <script src="assets/js/quiz-icons.js"></script>
+    <script src="assets/js/hint-clues.js"></script>
+    <script src="assets/js/narration-text.js"></script>
+    <script src="assets/js/speech-narrator.js"></script>
     <script src="assets/js/app.js"></script>
   </body>
 </html>
