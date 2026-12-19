@@ -4,7 +4,6 @@
   const POS = window.QUIZ_POS;
   const MNEMONICS = window.QUIZ_MNEMONICS;
   const HINT_CLUES = window.QUIZ_HINT_CLUES;
-  const NARRATION = window.QUIZ_NARRATION;
   const HINTS_STORAGE_KEY = 'skeleton-quiz-hints-global';
 
   /** @type {Record<number, 1 | 2>} per-part progressive hint level (0 = absent) */
@@ -24,21 +23,8 @@
     return 'es';
   }
 
-  const narrator = window.createSpeechNarrator({
-    getLang: () => currentLang,
-    getPartNumbers: () => orderedPartNumbers(),
-    getTextForPart: (n) => (NARRATION[currentLang] && NARRATION[currentLang][n]) || '',
-    onPartChange: (n) => highlightPart(n),
-    getUi: () => ui,
-  });
-
-  function orderedPartNumbers() {
-    return order.map((i) => ITEMS[i].n);
-  }
-
   function setLang(code, replaceUrl) {
     if (!LANG_CODES.includes(code)) return;
-    narrator.stopAll();
     currentLang = code;
     localStorage.setItem('skeleton-quiz-lang', code);
     ITEMS = LOCALES[code].items;
@@ -46,8 +32,6 @@
     order = ITEMS.map((_, i) => i);
     applyDocumentMeta();
     updateLangSwitcher();
-    narrator.onLangChange();
-    narrator.refreshUiLabels(ui);
     if (replaceUrl) {
       const url = new URL(window.location.href);
       if (code === 'es') url.searchParams.delete('lang');
@@ -241,16 +225,7 @@
         ev.preventDefault();
         cycleRowHint(it.n);
       });
-      const speak = document.createElement('button');
-      speak.type = 'button';
-      speak.className = 'speak-btn';
-      speak.textContent = '🔊';
-      speak.setAttribute('aria-label', ui.narrSpeak + ' ' + it.n);
-      speak.addEventListener('click', (ev) => {
-        ev.preventDefault();
-        narrator.speakSingle(it.n);
-      });
-      lead.append(sym, num, hintBtn, speak);
+      lead.append(sym, num);
       if (mnem.compound) {
         const comp = document.createElement('span');
         comp.className = 'row-icon row-icon-compound mnemonic-main';
@@ -260,7 +235,7 @@
       }
       const F = document.createElement('div');
       F.className = 'fields';
-      r.append(lead, F);
+      r.append(lead, F, hintBtn);
       it.a.forEach((alts, j) => {
         if (j === 1) {
           const p = document.createElement('span');
@@ -366,22 +341,18 @@
   }
 
   function shuffle() {
-    narrator.stopAll();
     order = order
       .map((v) => [Math.random(), v])
       .sort((a, b) => a[0] - b[0])
       .map((x) => x[1]);
     render();
-    narrator.resetPartIndex();
     document.getElementById('score').textContent = '';
   }
 
   function reset() {
-    narrator.stopAll();
     clearAllRowHints();
     order = ITEMS.map((_, i) => i);
     render();
-    narrator.resetPartIndex();
     document.getElementById('score').textContent = '';
   }
 
@@ -395,8 +366,6 @@
     document.querySelectorAll('#list .row').forEach((row) => {
       row.classList.toggle('active', Number(row.dataset.part) === n);
     });
-    const row = document.querySelector(`#list .row[data-part="${n}"]`);
-    if (row) row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function focusNum(inp) {
@@ -432,8 +401,6 @@
     });
   }
 
-  narrator.bindControls();
   setLang(currentLang, false);
   updateLangSwitcher();
-  narrator.refreshUiLabels(ui);
 })();
