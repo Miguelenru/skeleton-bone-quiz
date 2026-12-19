@@ -20,7 +20,8 @@
     12: { main: '🙏🐱' },
     13: { main: '🎡' },
     14: { main: '🍐' },
-    15: { main: '☀️' },
+    /** agua tibia → taza de té caliente */
+    15: { main: '🍵' },
     16: {
       main: '🦶',
       subs: {
