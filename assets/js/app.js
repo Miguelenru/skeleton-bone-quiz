@@ -182,6 +182,26 @@
     applyAllRowHints();
   }
 
+  /**
+   * @param {HTMLElement} hintIcons
+   * @param {string} text
+   * @param {string} className
+   */
+  function appendHintIconGroup(hintIcons, text, className) {
+    if (!text) return;
+    if (hintIcons.querySelector('.row-icon')) {
+      const sep = document.createElement('span');
+      sep.className = 'icon-sep';
+      sep.setAttribute('aria-hidden', 'true');
+      sep.textContent = '·';
+      hintIcons.appendChild(sep);
+    }
+    const sym = document.createElement('span');
+    sym.className = className;
+    sym.textContent = text;
+    hintIcons.appendChild(sym);
+  }
+
   function render() {
     normalizedCache.clear();
     const L = document.getElementById('list');
@@ -225,29 +245,14 @@
       const hintIcons = document.createElement('span');
       hintIcons.className = 'hint-icons';
       hintIcons.setAttribute('aria-hidden', 'true');
-      if (mnem.main) {
-        const sym = document.createElement('span');
-        sym.className = 'row-icon';
-        sym.textContent = mnem.main;
-        hintIcons.appendChild(sym);
-      }
-      if (mnem.compound) {
-        const comp = document.createElement('span');
-        comp.className = 'row-icon row-icon-compound';
-        comp.textContent = mnem.compound;
-        hintIcons.appendChild(comp);
-      }
+      appendHintIconGroup(hintIcons, mnem.main, 'row-icon');
+      appendHintIconGroup(hintIcons, mnem.compound, 'row-icon row-icon-compound');
       if (mnem.subs) {
         Object.keys(mnem.subs)
           .map(Number)
           .sort((a, b) => a - b)
           .forEach((j) => {
-            const subIcon = mnem.subs[j];
-            if (!subIcon) return;
-            const h = document.createElement('span');
-            h.className = 'row-icon row-icon-sub';
-            h.textContent = subIcon;
-            hintIcons.appendChild(h);
+            appendHintIconGroup(hintIcons, mnem.subs[j], 'row-icon row-icon-sub');
           });
       }
       const clue = document.createElement('span');

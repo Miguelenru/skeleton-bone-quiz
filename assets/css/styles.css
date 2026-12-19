@@ -169,7 +169,16 @@ h2 {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.35em;
+  gap: 0.15em;
+}
+.icon-sep {
+  color: #7a8699;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0 0.2em;
+  align-self: center;
+  user-select: none;
 }
 .hint-clue {
   color: #4a5568;
