@@ -182,12 +182,6 @@
     applyAllRowHints();
   }
 
-  function subHintEmoji(partN, groupIndex) {
-    const m = MNEMONICS[partN];
-    if (!m || !m.subs) return '';
-    return m.subs[groupIndex] || '';
-  }
-
   function render() {
     normalizedCache.clear();
     const L = document.getElementById('list');
@@ -207,13 +201,10 @@
       const lead = document.createElement('div');
       lead.className = 'row-lead';
       const mnem = MNEMONICS[it.n] || { main: '' };
-      const sym = document.createElement('span');
-      sym.className = 'row-icon mnemonic-main';
-      sym.textContent = mnem.main || '';
-      sym.setAttribute('aria-hidden', 'true');
       const num = document.createElement('div');
       num.className = 'num';
       num.textContent = String(it.n);
+      lead.appendChild(num);
       const hintBtn = document.createElement('button');
       hintBtn.type = 'button';
       hintBtn.className = 'hint-btn';
@@ -225,33 +216,52 @@
         ev.preventDefault();
         cycleRowHint(it.n);
       });
-      lead.append(sym, num);
-      if (mnem.compound) {
-        const comp = document.createElement('span');
-        comp.className = 'row-icon row-icon-compound mnemonic-main';
-        comp.textContent = mnem.compound;
-        comp.setAttribute('aria-hidden', 'true');
-        lead.insertBefore(comp, num);
-      }
+      const stack = document.createElement('div');
+      stack.className = 'field-stack';
       const F = document.createElement('div');
       F.className = 'fields';
-      r.append(lead, F, hintBtn);
+      const hintLine = document.createElement('div');
+      hintLine.className = 'hint-line';
+      const hintIcons = document.createElement('span');
+      hintIcons.className = 'hint-icons';
+      hintIcons.setAttribute('aria-hidden', 'true');
+      if (mnem.main) {
+        const sym = document.createElement('span');
+        sym.className = 'row-icon';
+        sym.textContent = mnem.main;
+        hintIcons.appendChild(sym);
+      }
+      if (mnem.compound) {
+        const comp = document.createElement('span');
+        comp.className = 'row-icon row-icon-compound';
+        comp.textContent = mnem.compound;
+        hintIcons.appendChild(comp);
+      }
+      if (mnem.subs) {
+        Object.keys(mnem.subs)
+          .map(Number)
+          .sort((a, b) => a - b)
+          .forEach((j) => {
+            const subIcon = mnem.subs[j];
+            if (!subIcon) return;
+            const h = document.createElement('span');
+            h.className = 'row-icon row-icon-sub';
+            h.textContent = subIcon;
+            hintIcons.appendChild(h);
+          });
+      }
+      const clue = document.createElement('span');
+      clue.className = 'hint-clue';
+      clue.setAttribute('aria-live', 'polite');
+      hintLine.append(hintIcons, clue);
+      stack.append(F, hintLine);
+      r.append(lead, stack, hintBtn);
       it.a.forEach((alts, j) => {
         if (j === 1) {
           const p = document.createElement('span');
           p.className = 'paren';
           p.textContent = '(';
           F.appendChild(p);
-        }
-        if (j > 0) {
-          const subIcon = subHintEmoji(it.n, j);
-          if (subIcon) {
-            const h = document.createElement('span');
-            h.className = 'sub-hint mnemonic-sub';
-            h.textContent = subIcon;
-            h.setAttribute('aria-hidden', 'true');
-            F.appendChild(h);
-          }
         }
         const inp = document.createElement('input');
         if (j > 0) inp.className = 'sub';
@@ -280,14 +290,10 @@
         p.textContent = ')';
         F.appendChild(p);
       }
-      const clue = document.createElement('div');
-      clue.className = 'hint-clue';
-      clue.setAttribute('aria-live', 'polite');
-      F.appendChild(clue);
       const s = document.createElement('div');
       s.className = 'sol';
       s.textContent = ui.solution + ' ' + it.d;
-      F.appendChild(s);
+      stack.appendChild(s);
       L.appendChild(r);
       applyRowHintUi(r);
     });
