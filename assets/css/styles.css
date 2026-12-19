@@ -185,11 +185,28 @@ h2 {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  width: 42px;
+  width: 46px;
+}
+.mnemonic-main,
+.mnemonic-sub {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+body.hints-on .mnemonic-main,
+body.hints-on .mnemonic-sub {
+  visibility: visible;
+  opacity: 1;
 }
 .row-icon {
   font-size: 18px;
   line-height: 1;
+  min-height: 1.1em;
+}
+.sub-hint {
+  font-size: 15px;
+  line-height: 1;
+  flex-shrink: 0;
 }
 .num {
   flex: 0 0 34px;

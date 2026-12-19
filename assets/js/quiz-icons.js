@@ -1,31 +1,45 @@
 /* global window */
 (function () {
-  /** Language-neutral row symbols for visual memory (items 1–25). */
-  window.QUIZ_ICONS = {
-    1: '💀',
-    2: '〰️',
-    3: '🔷',
-    4: '💪',
-    5: '👍',
-    6: '🖐️',
-    7: '✋',
-    8: '🛡️',
-    9: '🫁',
-    10: '🦴',
-    11: '🔺',
-    12: '🦵',
-    13: '⭕',
-    14: '📏',
-    15: '🦿',
-    16: '🦶',
-    17: '🔗',
-    18: '🤝',
-    19: '📐',
-    20: '⌚',
-    21: '🔄',
-    22: '🔩',
-    23: '➕',
-    24: '🦵',
-    25: '👟',
+  /**
+   * Phonetic / mnemonic emoji anchors (language-neutral display).
+   * `subs` keys match answer group index j (1 = first parenthetical blank).
+   */
+  window.QUIZ_MNEMONICS = {
+    1: { main: '💀' },
+    2: { main: '🌺' },
+    3: { main: '🏃' },
+    4: { main: '💧' },
+    5: { main: '📻' },
+    6: { main: '🧊' },
+    7: { main: '✋', subs: { 1: '🎪', 2: '♾️🎪', 3: '⚔️' } },
+    8: { main: '⭐' },
+    9: { main: '🍖' },
+    10: { main: '🐴' },
+    11: { main: '⛪' },
+    12: { main: '🧱' },
+    13: { main: '🎡' },
+    14: { main: '🍐' },
+    15: { main: '☀️' },
+    16: {
+      main: '🦶',
+      subs: {
+        1: '🔮',
+        2: '🪣',
+        3: '🎲',
+        4: '🤿',
+        5: '🍰',
+        6: '♾️🦶',
+        7: '⚔️',
+      },
+    },
+    17: { main: '🏛️' },
+    18: { main: '🏃💧' },
+    19: { main: '🦾' },
+    20: { main: '🪆' },
+    21: { main: '💃' },
+    22: { main: '⛪🐴' },
+    23: { main: '🎼' },
+    24: { main: '🎡' },
+    25: { main: '🛝' },
   };
 })();

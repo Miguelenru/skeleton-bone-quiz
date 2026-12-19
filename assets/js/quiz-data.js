@@ -65,6 +65,7 @@
         narrUnsupported:
           'Tu navegador no admite voz del sistema. Puedes seguir usando anterior, siguiente y parar para resaltar cada parte.',
         narrSpeak: 'Escuchar explicación de la parte',
+        hintsToggle: 'Pistas · simbolitos',
       },
       items: [
         { n: 1, kind: 'bone', a: [['craneo']], d: 'CRÁNEO' },
@@ -164,6 +165,7 @@
         narrUnsupported:
           'Your browser does not support system speech. You can still use previous, next, and stop to highlight each part.',
         narrSpeak: 'Listen to explanation for this part',
+        hintsToggle: 'Hints · mnemonics',
       },
       items: [
         { n: 1, kind: 'bone', a: [['skull', 'cranium']], d: 'SKULL / CRANIUM' },
@@ -278,6 +280,7 @@
         narrUnsupported:
           'Браузер не поддерживает синтез речи. Используйте назад, далее и стоп, чтобы подсвечивать части.',
         narrSpeak: 'Прослушать объяснение части',
+        hintsToggle: 'Подсказки · символы',
       },
       items: [
         { n: 1, kind: 'bone', a: [['череп']], d: 'ЧЕРЕП' },
