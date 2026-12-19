@@ -3,8 +3,12 @@
   const LOCALES = window.QUIZ_LOCALES;
   const POS = window.QUIZ_POS;
   const MNEMONICS = window.QUIZ_MNEMONICS;
+  const HINT_CLUES = window.QUIZ_HINT_CLUES;
   const NARRATION = window.QUIZ_NARRATION;
-  const HINTS_STORAGE_KEY = 'skeleton-quiz-hints';
+  const HINTS_STORAGE_KEY = 'skeleton-quiz-hints-global';
+
+  /** @type {Record<number, 1 | 2>} per-part progressive hint level (0 = absent) */
+  let rowHintLevel = {};
 
   const OPTIONAL_SUFFIX = {
     es: ['hueso', 'huesos', 'articulacion', 'articulaciones'],
@@ -150,12 +154,48 @@
     return order.every((v, k) => v === k);
   }
 
-  function hintsOn() {
-    return document.getElementById('hints').checked;
+  function hintsGlobalOn() {
+    const el = document.getElementById('hints');
+    return el ? el.checked : false;
   }
 
-  function syncHintsClass() {
-    document.body.classList.toggle('hints-on', hintsOn());
+  function clueText(partN) {
+    const pack = HINT_CLUES[currentLang];
+    return (pack && pack[partN]) || '';
+  }
+
+  function applyRowHintUi(row) {
+    const partN = Number(row.dataset.part);
+    const level = rowHintLevel[partN] || 0;
+    const globalIcons = hintsGlobalOn();
+    row.dataset.hintLevel = String(level);
+    row.classList.toggle('hint-l1', level >= 1 || globalIcons);
+    row.classList.toggle('hint-l2', level >= 2);
+    const clue = row.querySelector('.hint-clue');
+    if (clue) clue.textContent = level >= 2 ? clueText(partN) : '';
+    const btn = row.querySelector('.hint-btn');
+    if (btn) {
+      btn.dataset.level = String(level);
+      btn.setAttribute('aria-pressed', level > 0 ? 'true' : 'false');
+    }
+  }
+
+  function applyAllRowHints() {
+    document.querySelectorAll('#list .row').forEach(applyRowHintUi);
+  }
+
+  function cycleRowHint(partN) {
+    const cur = rowHintLevel[partN] || 0;
+    const next = (cur + 1) % 3;
+    if (next === 0) delete rowHintLevel[partN];
+    else rowHintLevel[partN] = /** @type {1|2} */ (next);
+    const row = document.querySelector(`#list .row[data-part="${partN}"]`);
+    if (row) applyRowHintUi(row);
+  }
+
+  function clearAllRowHints() {
+    rowHintLevel = {};
+    applyAllRowHints();
   }
 
   function subHintEmoji(partN, groupIndex) {
@@ -190,6 +230,17 @@
       const num = document.createElement('div');
       num.className = 'num';
       num.textContent = String(it.n);
+      const hintBtn = document.createElement('button');
+      hintBtn.type = 'button';
+      hintBtn.className = 'hint-btn';
+      hintBtn.textContent = '💡';
+      hintBtn.dataset.level = '0';
+      hintBtn.setAttribute('aria-pressed', 'false');
+      hintBtn.setAttribute('aria-label', ui.hintBtn + ' ' + it.n);
+      hintBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        cycleRowHint(it.n);
+      });
       const speak = document.createElement('button');
       speak.type = 'button';
       speak.className = 'speak-btn';
@@ -199,7 +250,7 @@
         ev.preventDefault();
         narrator.speakSingle(it.n);
       });
-      lead.append(sym, num, speak);
+      lead.append(sym, num, hintBtn, speak);
       if (mnem.compound) {
         const comp = document.createElement('span');
         comp.className = 'row-icon row-icon-compound mnemonic-main';
@@ -254,13 +305,17 @@
         p.textContent = ')';
         F.appendChild(p);
       }
+      const clue = document.createElement('div');
+      clue.className = 'hint-clue';
+      clue.setAttribute('aria-live', 'polite');
+      F.appendChild(clue);
       const s = document.createElement('div');
       s.className = 'sol';
       s.textContent = ui.solution + ' ' + it.d;
       F.appendChild(s);
       L.appendChild(r);
+      applyRowHintUi(r);
     });
-    syncHintsClass();
   }
 
   function mark(inp) {
@@ -323,6 +378,7 @@
 
   function reset() {
     narrator.stopAll();
+    clearAllRowHints();
     order = ITEMS.map((_, i) => i);
     render();
     narrator.resetPartIndex();
@@ -371,11 +427,10 @@
   if (hintsEl && storedHints === '1') hintsEl.checked = true;
   if (hintsEl) {
     hintsEl.addEventListener('change', () => {
-      localStorage.setItem(HINTS_STORAGE_KEY, hintsOn() ? '1' : '0');
-      syncHintsClass();
+      localStorage.setItem(HINTS_STORAGE_KEY, hintsGlobalOn() ? '1' : '0');
+      applyAllRowHints();
     });
   }
-  syncHintsClass();
 
   narrator.bindControls();
   setLang(currentLang, false);
