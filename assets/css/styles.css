@@ -77,6 +77,65 @@ header .sub {
   border: 1px solid #ddd;
   border-radius: 8px;
 }
+.narr-bar {
+  background: var(--cream);
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.narr-head {
+  margin-bottom: 10px;
+}
+.narr-title {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+.narr-unsupported {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #5a4030;
+  line-height: 1.4;
+}
+.narr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.narr-btn {
+  padding: 7px 12px;
+  font-size: 13px;
+}
+.narr-part-label {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--navy);
+  margin-left: 4px;
+}
+.narr-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: #444;
+  margin-left: auto;
+}
+.narr-opt span {
+  font-weight: 600;
+  color: var(--navy);
+}
+.narr-select {
+  font-size: 13px;
+  padding: 5px 8px;
+  border: 2px solid #cfd5e3;
+  border-radius: 6px;
+  background: #fff;
+  max-width: 220px;
+}
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -120,8 +179,21 @@ h2 {
   padding: 7px 0;
   border-bottom: 1px dashed #e3e3e3;
 }
+.row-lead {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 42px;
+}
+.row-icon {
+  font-size: 18px;
+  line-height: 1;
+}
 .num {
   flex: 0 0 34px;
+  width: 34px;
   height: 34px;
   border-radius: 50%;
   background: var(--navy);
@@ -130,6 +202,27 @@ h2 {
   align-items: center;
   justify-content: center;
   font-weight: 700;
+  font-size: 14px;
+}
+.speak-btn {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid var(--navy);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--navy);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.speak-btn:hover {
+  background: var(--cream);
+}
+.speak-btn:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
 }
 .fields {
   display: flex;
@@ -190,6 +283,15 @@ label.opt {
   .score {
     margin-left: 0;
     flex-basis: 100%;
+  }
+  .narr-opt {
+    margin-left: 0;
+    flex-basis: calc(50% - 4px);
+    min-width: 140px;
+  }
+  .narr-part-label {
+    flex-basis: 100%;
+    margin-left: 0;
   }
 }
 .stage {
