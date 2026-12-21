@@ -90,8 +90,34 @@ Workflow GitHub Actions публикует сайт при push в `main`. В н
 
 ---
 
-## License
+## License · Licencia · Лицензия
 
-MIT — see [LICENSE](LICENSE).
+### EN · English
 
-Skeleton illustration © repo owner; use within this project under MIT.
+[LICENSE](LICENSE): **Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)**, with an **additional restriction** that no commercial or for-profit company or entity may use, distribute, or incorporate this software, quiz, or skeleton illustration.
+
+- **Attribution required:** credit **Miguel de la Cruz (Miguelenru)**.
+- **Non-commercial only:** no for-profit or commercial use; must remain free.
+- **Skeleton illustration** © Miguel de la Cruz (Miguelenru); same license and restrictions as the rest of the project.
+
+This project is **not** offered under an OSI open-source license (formerly MIT).
+
+### ES · Español
+
+[LICENCIA](LICENSE): **Creative Commons Atribución-NoComercial 4.0 Internacional (CC BY-NC 4.0)**, con la **restricción adicional** de que ninguna empresa u organización con actividad comercial o con ánimo de lucro puede usar, distribuir o incorporar este software, test o ilustración del esqueleto.
+
+- **Atribución obligatoria:** credite a **Miguel de la Cruz (Miguelenru)**.
+- **Solo uso no comercial:** sin fines de lucro ni uso comercial; debe seguir siendo gratuito.
+- **Ilustración del esqueleto** © Miguel de la Cruz (Miguelenru); misma licencia y restricciones que el resto del proyecto.
+
+Este proyecto **no** se ofrece bajo una licencia de código abierto de la OSI (antes MIT).
+
+### RU · Русский
+
+[ЛИЦЕНЗИЯ](LICENSE): **Creative Commons «Атрибуция — Некоммерческое использование» 4.0 Международная (CC BY-NC 4.0)** с **дополнительным ограничением**: ни одна коммерческая или коммерческая компания/организация не может использовать, распространять или включать это программное обеспечение, тест или иллюстрацию скелета.
+
+- **Обязательная атрибуция:** указывайте **Miguel de la Cruz (Miguelenru)**.
+- **Только некоммерческое использование:** без извлечения прибыли; доступ должен оставаться бесплатным.
+- **Иллюстрация скелета** © Miguel de la Cruz (Miguelenru); та же лицензия и ограничения, что и для всего проекта.
+
+Проект **не** распространяется по лицензии OSI для открытого ПО (ранее MIT).
