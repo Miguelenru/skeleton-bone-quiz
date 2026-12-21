@@ -40,6 +40,7 @@
     }
     render();
     document.getElementById('score').textContent = '';
+    if (window.SkeletonAudioTour) window.SkeletonAudioTour.onLangChange();
   }
 
   let currentLang = parseLang();
@@ -260,7 +261,17 @@
       clue.setAttribute('aria-live', 'polite');
       hintLine.append(hintIcons, clue);
       stack.append(F, hintLine);
-      r.append(lead, stack, hintBtn);
+      const audioBtn = document.createElement('button');
+      audioBtn.type = 'button';
+      audioBtn.className = 'audio-speak';
+      audioBtn.dataset.part = String(it.n);
+      audioBtn.textContent = '🔊';
+      audioBtn.setAttribute('aria-label', ui.audioSpeak + ' ' + it.n);
+      audioBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        if (window.SkeletonAudioTour) window.SkeletonAudioTour.playOne(it.n);
+      });
+      r.append(lead, stack, audioBtn, hintBtn);
       it.a.forEach((alts, j) => {
         if (j === 1) {
           const p = document.createElement('span');
@@ -302,6 +313,32 @@
       L.appendChild(r);
       applyRowHintUi(r);
     });
+    if (window.SkeletonAudioTour) window.SkeletonAudioTour.onRender();
+  }
+
+  function buildSkeletonPins() {
+    const wrap = document.getElementById('skeleton-pins');
+    if (!wrap || wrap.childElementCount) return;
+    Object.keys(POS).forEach((key) => {
+      const n = Number(key);
+      const p = POS[n];
+      const pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = 'skeleton-pin';
+      pin.dataset.part = String(n);
+      pin.style.left = p[0] + '%';
+      pin.style.top = p[1] + '%';
+      pin.textContent = String(n);
+      pin.setAttribute('aria-label', ui.audioPin.replace('{n}', String(n)));
+      pin.addEventListener('click', () => {
+        if (window.SkeletonAudioTour) window.SkeletonAudioTour.playOne(n);
+      });
+      wrap.appendChild(pin);
+    });
+  }
+
+  function itemByPart(n) {
+    return ITEMS.find((it) => it.n === n);
   }
 
   function mark(inp) {
@@ -367,7 +404,7 @@
     document.getElementById('score').textContent = '';
   }
 
-  function highlightPart(n) {
+  function highlightPart(n, tourMode) {
     const p = POS[n];
     if (!p) return;
     const hl = document.getElementById('hl');
@@ -375,7 +412,8 @@
     hl.style.top = p[1] + '%';
     hl.style.display = 'block';
     document.querySelectorAll('#list .row').forEach((row) => {
-      row.classList.toggle('active', Number(row.dataset.part) === n);
+      const on = Number(row.dataset.part) === n;
+      if (!tourMode) row.classList.toggle('active', on);
     });
   }
 
@@ -409,6 +447,18 @@
     hintsEl.addEventListener('change', () => {
       localStorage.setItem(HINTS_STORAGE_KEY, hintsGlobalOn() ? '1' : '0');
       applyAllRowHints();
+    });
+  }
+
+  buildSkeletonPins();
+
+  if (window.SkeletonAudioTour) {
+    window.SkeletonAudioTour.init({
+      getLang: () => currentLang,
+      getUi: () => ui,
+      getItemByPart: itemByPart,
+      highlightPart,
+      isListShuffled: () => !isOrdered(),
     });
   }
 
