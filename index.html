@@ -46,6 +46,39 @@
         <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
       </nav>
     </header>
+    <div class="audio-tour" id="audio-tour" aria-label="Audio tour">
+      <div class="audio-tour-callout" id="audio-tour-callout" hidden></div>
+      <div class="audio-tour-inner">
+        <div class="audio-tour-main">
+          <button type="button" class="action tour-play" id="audio-tour-play">
+            Reproducir todo el cuerpo
+          </button>
+          <div class="audio-tour-nav">
+            <button type="button" class="action alt tour-nav" id="audio-tour-prev">Anterior</button>
+            <button type="button" class="action alt tour-nav" id="audio-tour-next">Siguiente</button>
+          </div>
+          <span class="audio-tour-progress" id="audio-tour-progress" aria-live="polite"></span>
+        </div>
+        <div class="audio-tour-opts">
+          <label class="audio-opt">
+            <span id="audio-tour-speed-label">Velocidad</span>
+            <select id="audio-tour-speed">
+              <option value="0">0.85×</option>
+              <option value="1" selected>1×</option>
+              <option value="2">1.15×</option>
+            </select>
+          </label>
+          <label class="audio-opt">
+            <span id="audio-tour-gap-label">Pausa entre partes</span>
+            <select id="audio-tour-gap">
+              <option value="0">1 s</option>
+              <option value="1" selected>2.5 s</option>
+              <option value="2">4 s</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
     <div class="wrap">
       <div class="img">
         <div class="stage">
@@ -57,6 +90,7 @@
             id="skeleton-img"
           />
           <div class="hl" id="hl" aria-hidden="true"></div>
+          <div class="skeleton-pins" id="skeleton-pins" aria-hidden="false"></div>
         </div>
       </div>
       <div>
@@ -81,6 +115,7 @@
     <script src="assets/js/quiz-data.js"></script>
     <script src="assets/js/quiz-icons.js"></script>
     <script src="assets/js/hint-clues.js"></script>
+    <script src="assets/js/audio-tour.js"></script>
     <script src="assets/js/app.js"></script>
   </body>
 </html>

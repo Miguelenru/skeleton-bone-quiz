@@ -28,6 +28,10 @@ Un test autocorregible con un esqueleto numerado (ilustración propia del autor)
 - Botones **ES / EN / RU** en la cabecera.
 - También: `?lang=en` o `?lang=ru` en la URL (`es` es el valor por defecto).
 
+### Recorrido de audio
+
+Barra **Reproducir todo el cuerpo**: voz natural (ES / EN / RU), resaltado animado en el dibujo y en la lista, velocidad y pausa entre partes. Botón **🔊** en cada fila. Los MP3 están en `assets/audio/`; para regenerarlos: `pip install -r requirements.txt` y `python3 scripts/generate_audio.py`.
+
 ### Publicación
 
 El repositorio incluye un workflow de GitHub Actions (`.github/workflows/deploy-pages.yml`) que publica el sitio en cada push a `main`. En la configuración del repositorio, activa **GitHub Pages** con origen **GitHub Actions**.
